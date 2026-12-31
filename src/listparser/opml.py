@@ -59,6 +59,11 @@ class OpmlMixin(common.Common):
         else:
             obj = self.found_urls[url][1]
 
+        if append_to == "feeds":
+            homepage = attrs.get("htmlurl", "").strip()
+            if homepage:
+                obj.setdefault("html_url", homepage)
+
         # Handle categories and tags
         obj.setdefault("categories", [])
         if "category" in attrs.keys():
