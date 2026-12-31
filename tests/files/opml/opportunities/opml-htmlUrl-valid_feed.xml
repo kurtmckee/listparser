@@ -1,12 +1,19 @@
 <?xml version="1.0"?>
 <!--
-    Description: OPML - Ignore if feed is valid
+    Description: OPML - Keep the homepage on a valid feed
     Eval: result['bozo'] == 0
     Eval: len(result['opportunities']) == 0
+    Eval: len(result['feeds']) == 2
+    Eval: result['feeds'][0]['url'] == "http://domain/feed"
+    Eval: result['feeds'][0]['html_url'] == "http://domain/"
+    Eval: "html_url" not in result['feeds'][1]
 -->
 <opml version="2.0">
     <head></head>
     <body>
-        <outline text="feedname" type="rss" xmlUrl="http://domain/feed" htmlUrl="http://domain/" />
+        <outline text="feedname" type="rss" xmlUrl="http://domain/feed" />
+        <outline text="feedname" type="rss" xmlUrl="http://domain/feed" htmlUrl=" http://domain/ " />
+        <outline text="feedname" type="rss" xmlUrl="http://domain/feed" htmlUrl="http://other/" />
+        <outline text="another" type="rss" xmlUrl="http://domain/other-feed" htmlUrl=" " />
     </body>
 </opml>

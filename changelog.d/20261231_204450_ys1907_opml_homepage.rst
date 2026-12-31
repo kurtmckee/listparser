@@ -1,0 +1,4 @@
+Added
+-----
+
+*   Preserve the OPML ``htmlUrl`` attribute as ``html_url`` on feeds. (#5)
