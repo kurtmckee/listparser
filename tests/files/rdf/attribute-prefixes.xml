@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Description: RDF | Resolve about and resource by namespace, including local bindings
+    Eval: result['bozo'] == 0
+    Eval: [feed['url'] for feed in result['feeds']] == ["https://example.org/rss", "https://example.org/ya"]
+    Eval: [item['url'] for item in result['lists']] == ["https://example.org/list"]
+    Eval: [item['url'] for item in result['opportunities']] == ["https://example.org/blog"]
+-->
+<r:RDF xmlns:r="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+       xmlns:foaf="http://xmlns.com/foaf/0.1/"
+       xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+       xmlns:rss="http://purl.org/rss/1.0/"
+       xmlns:ya="http://blogs.yandex.ru/schema/foaf/">
+    <foaf:Agent>
+        <rss:channel xmlns:r="urn:other" r:about="https://example.org/other" />
+        <rss:channel r:about=" https://example.org/rss " />
+        <rdfs:seeAlso q:resource="https://example.org/list"
+                      xmlns:q="http://www.w3.org/1999/02/22-rdf-syntax-ns#" />
+        <ya:feed r:resource="https://example.org/ya" />
+    </foaf:Agent>
+    <foaf:Agent>
+        <foaf:Document r:about="https://example.org/blog" />
+    </foaf:Agent>
+</r:RDF>

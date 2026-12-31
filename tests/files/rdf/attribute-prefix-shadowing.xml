@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Description: RDF | Ignore unrelated namespaces, retain undeclared rdf fallback
+    Eval: result['bozo'] == 0
+    Eval: [feed['url'] for feed in result['feeds']] == ["https://example.org/feed"]
+    Eval: result['lists'] == []
+-->
+<rdf:RDF xmlns:foaf="http://xmlns.com/foaf/0.1/"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:rss="http://purl.org/rss/1.0/">
+    <foaf:Agent>
+        <rss:channel xmlns:rdf="urn:other" rdf:about="https://example.org/other" />
+        <rss:channel unbound:about="https://example.org/unknown" />
+        <rdfs:seeAlso xmlns="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                      resource="https://example.org/list" />
+        <rss:channel rdf:about="https://example.org/feed" />
+    </foaf:Agent>
+</rdf:RDF>
