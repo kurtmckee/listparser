@@ -8,6 +8,7 @@ import copy
 import typing as t
 
 from . import common
+from .xml_handler import uris
 
 # Attribute key constants
 RDF_ABOUT = "rdf:about"
@@ -44,19 +45,33 @@ class FoafMixin(common.Common):
     def start_rdf_rdf(self, _: t.Any) -> None:
         self.harvest["version"] = "rdf"
 
+    def _rdf_url(self, attrs: dict[str, str], attribute: str) -> str:
+        """Read a URL using the namespace bindings in scope on this element."""
+        local_name = attribute.partition(":")[2]
+        for key, value in attrs.items():
+            prefix, _, name = key.partition(":")
+            if name != local_name or not prefix:
+                continue
+            bindings = self.uris.get(prefix)
+            if bindings:
+                if bindings[-1] == uris["rdf"]:
+                    return value.strip()
+            elif key == attribute:
+                # Keep accepting literal rdf: attributes in undeclared XML.
+                return value.strip()
+        return ""
+
     def start_rss_channel(self, attrs: dict[str, str]) -> None:
-        if attrs.get(RDF_ABOUT, "").strip():
+        if agent_feed := self._rdf_url(attrs, RDF_ABOUT):
             # We now have a feed URL, so forget about any opportunity URL.
             if self.flag_opportunity:
                 self.flag_opportunity = False
                 self.agent_opps.pop()
-            agent_feed = attrs[RDF_ABOUT].strip()
             self.agent_feeds.append(agent_feed)
 
     def start_ya_feed(self, attrs: dict[str, str]) -> None:
-        if attrs.get(RDF_RESOURCE, "").strip():
+        if agent_feed := self._rdf_url(attrs, RDF_RESOURCE):
             # This is a feed URL
-            agent_feed = attrs[RDF_RESOURCE].strip()
             self.agent_feeds.append(agent_feed)
 
     def _clean_found_objs(self) -> None:
@@ -100,9 +115,8 @@ class FoafMixin(common.Common):
     end_foaf_person = end_foaf_agent
 
     def start_rdfs_seealso(self, attrs: dict[str, str]) -> None:
-        if attrs.get(RDF_RESOURCE, "").strip():
+        if agent_list := self._rdf_url(attrs, RDF_RESOURCE):
             # This is a subscription list URL
-            agent_list = attrs[RDF_RESOURCE].strip()
             self.agent_lists.append(agent_list)
 
     def start_foaf_group(self, _: t.Any) -> None:
@@ -146,8 +160,7 @@ class FoafMixin(common.Common):
     end_foaf_member_name = end_foaf_name
 
     def start_foaf_document(self, attrs: dict[str, str]) -> None:
-        if attrs.get(RDF_ABOUT, "").strip():
+        if agent_opp := self._rdf_url(attrs, RDF_ABOUT):
             # Flag this as an opportunity (but ignore if a feed URL is found).
             self.flag_opportunity = True
-            agent_opp = attrs[RDF_ABOUT].strip()
             self.agent_opps.append(agent_opp)
